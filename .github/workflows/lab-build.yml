@@ -4,18 +4,18 @@ on:
   push:
     branches: [lab]
 
+concurrency:
+  group: lab
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
-  build:
+  test:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v6
-        with:
-          node-version: "22"
-
       - name: Seed light database for tests
         run: |
           mkdir -p ~/Library/Application\ Support/NeewerLite
@@ -24,6 +24,14 @@ jobs:
       - name: Run unit tests
         working-directory: NeewerLite
         run: xcodebuild -project NeewerLite.xcodeproj -scheme NeewerLiteTests -configuration Debug test
+
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
 
       - name: Build Stream Deck plugin
         working-directory: NeewerLiteStreamDeck

@@ -65,7 +65,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDele
     private let musicLightListId = NSUserInterfaceItemIdentifier("MusicLightCell")
     /// Original light modes saved before Music View forces HSI.
     private var musicModeOverrides: [String: NeewerLight.Mode] = [:]
-    private var pendingLaunchPowerOffIDs: Set<String> = []
 
     var cbCentralManager: CBCentralManager?
     /*
@@ -179,7 +178,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDele
         ContentManager.shared.downloadDatabase(force: false)
 
         loadLightsFromDisk()
-        pendingLaunchPowerOffIDs = Set(viewObjects.map(\ .deviceIdentifier))
         restoreFollowMusicSelections()
         self.updateUI()
 
@@ -201,8 +199,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDele
         }
         launching = false
 
-        // Start minimized to tray — hide the window
-        window.orderOut(nil)
+        // Show the window, so a launch does not look like a crash
+        showWindowAction(self)
 
 #if DEBUG
         // Stage-0 baseline: launch with --baseline-audio to auto-show the Music View
@@ -405,15 +403,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDele
                 Logger.error("Load Lights Error encoding JSON: \(error)")
             }
         }
-    }
-
-    private func forcePowerOffAfterLaunchIfNeeded(_ viewObject: DeviceViewObject) {
-        guard pendingLaunchPowerOffIDs.contains(viewObject.deviceIdentifier) else {
-            return
-        }
-        pendingLaunchPowerOffIDs.remove(viewObject.deviceIdentifier)
-        Logger.info(LogTag.app, "Force power off restored light after app launch: \(viewObject.deviceIdentifier)")
-        viewObject.turnOffLight()
     }
 
     func saveLightsToDisk() {
@@ -1751,7 +1740,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDele
                 targetViewObject.device.setPeripheral(
                     peripheral, characteristic1, characteristic2)
                 targetViewObject.device.startLightOnNotify()
-                forcePowerOffAfterLaunchIfNeeded(targetViewObject)
             }
 
             if !found {
