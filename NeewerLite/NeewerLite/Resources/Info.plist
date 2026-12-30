@@ -67,8 +67,10 @@
 	<string>NSApplication</string>
 	<key>SDPluginVersion</key>
 	<string>0.1.3.0</string>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
 	<key>SUFeedURL</key>
-	<string>https://raw.githubusercontent.com/keefo/NeewerLite/main/appcast.xml</string>
+	<string>https://raw.githubusercontent.com/bokelleher/NeewerLite/lab/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>alhbxGGFpHXtfz+awtP9zxxYb29sl+p9DC7rTJK1OL8=</string>
 	<key>UIAppFonts</key>

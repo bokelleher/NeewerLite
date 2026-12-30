@@ -2151,7 +2151,8 @@ extension AppDelegate: NSTableViewDataSource, NSTableViewDelegate {
 extension AppDelegate: Sparkle.SUUpdaterDelegate {
 
     func updaterMayCheck(forUpdates updater: SUUpdater) -> Bool {
-        return true
+        // Upstream releases would replace this fork.
+        return false
     }
     func updater(_ updater: SUUpdater, failedToDownloadUpdate item: SUAppcastItem, error: any Error)
     {

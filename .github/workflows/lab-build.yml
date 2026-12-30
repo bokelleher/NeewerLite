@@ -1,0 +1,57 @@
+name: Lab build
+
+on:
+  push:
+    branches: [lab]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Seed light database for tests
+        run: |
+          mkdir -p ~/Library/Application\ Support/NeewerLite
+          cp Database/lights.json ~/Library/Application\ Support/NeewerLite/database.json
+
+      - name: Run unit tests
+        working-directory: NeewerLite
+        run: xcodebuild -project NeewerLite.xcodeproj -scheme NeewerLiteTests -configuration Debug test
+
+      - name: Build Stream Deck plugin
+        working-directory: NeewerLiteStreamDeck
+        run: |
+          npm install -g @elgato/cli
+          (cd neewerlite && npm ci)
+          ./build.sh
+          test -f neewerlite/com.beyondcow.neewerlite.streamDeckPlugin
+
+      - name: Build app (ad hoc signed)
+        working-directory: NeewerLite
+        run: |
+          xcodebuild -project NeewerLite.xcodeproj -scheme NeewerLite -configuration Release \
+            -derivedDataPath build -destination "generic/platform=macOS" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+            ENABLE_USER_SCRIPT_SANDBOXING=NO build
+
+      - name: Package
+        run: |
+          APP=NeewerLite/build/Build/Products/Release/NeewerLite.app
+          cp NeewerLiteStreamDeck/neewerlite/com.beyondcow.neewerlite.streamDeckPlugin "$APP/Contents/Resources/"
+          codesign --force --sign - --options runtime \
+            --entitlements NeewerLite/NeewerLite/NeewerLite.entitlements "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          lipo -archs "$APP/Contents/MacOS/NeewerLite"
+          ditto -c -k --keepParent "$APP" NeewerLite-lab.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NeewerLite-lab
+          path: NeewerLite-lab.zip

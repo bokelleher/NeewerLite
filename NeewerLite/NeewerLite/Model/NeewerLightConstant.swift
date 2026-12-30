@@ -54,6 +54,7 @@ class NeewerLightConstant {
             name.starts(with: "nw-") || // https://github.com/keefo/NeewerLite/issues/19
             name.starts(with: "nh-") || // NEEWER Home new protocol lights (NH-PD*)
             name.starts(with: "neewer-") ||
+            name.starts(with: "xt-") || // RGB168 can advertise as XT-<MAC> after a Bluetooth reset
             name.contains("nee") // https://github.com/keefo/NeewerLite/issues/15
         {
             return true
@@ -372,6 +373,11 @@ class NeewerLightConstant {
         }
         if ru.contains("HS60C") || ru.hasPrefix("NW-20230042") {
             return 87
+        }
+
+        // An RGB168 can lose its Neewer name after a Bluetooth reset and advertise as XT-<MAC>.
+        if ru.hasPrefix("XT-") || nu.hasPrefix("XT-") {
+            return 16
         }
 
         // Some newer SL90 variants ("Infinity" protocol) are renamed by the app to "SL90-...",

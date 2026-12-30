@@ -92,7 +92,7 @@ struct HomeDevice: Decodable {
 struct Database: Decodable {
     let version: Double
     let fxPresets: [String: [NamedPattern]]
-    let lights: [NeewerLightDbItem]
+    var lights: [NeewerLightDbItem]
     let gels: [NeewerGel]
     let homeDevices: [HomeDevice]
 
@@ -126,7 +126,46 @@ struct Database: Decodable {
     }
 }
 
+extension Database {
+    /// Adds profiles the synced database does not have yet. The synced one always wins.
+    mutating func addMissingLights(_ extra: [NeewerLightDbItem]) {
+        let known = Set(lights.map(\.type))
+        lights.append(contentsOf: extra.filter { !known.contains($0.type) })
+    }
+}
+
 class ContentManager {
+
+    /// Profiles that ship with this fork until the upstream database has them.
+    static let builtInLights: [NeewerLightDbItem] = {
+        let json = """
+        [
+            {
+                "type": 64,
+                "image": "https://raw.githubusercontent.com/bokelleher/NeewerLite/lab/Database/light_images/tl97c.png",
+                "link": "https://neewer.com/products/neewer-tl97c-rgb-magnetic-handheld-light-stick-66604584",
+                "supportRGB": true,
+                "supportCCTGM": true,
+                "supportMusic": true,
+                "support17FX": true,
+                "support9FX": false,
+                "cctRange": { "min": 25, "max": 85 },
+                "commandPatterns": {
+                    "power": "{cmdtag} {powertag} {size} {state:uint8:enum(1=on,2=off)} {checksum}",
+                    "cct": "{cmdtag} {ccttag} {size} {brr:uint8:range(0,100)} {cct:uint8:range(25,85)} {gm:uint8:range(0,100)} 0x00 {checksum}",
+                    "hsi": "{cmdtag} {hsitag} {size} {hue:uint16_le:range(0,360)} {sat:uint8:range(0,100)} {brr:uint8:range(0,100)} {checksum}"
+                },
+                "fxPreset": "fx17_sub"
+            }
+        ]
+        """
+        do {
+            return try JSONDecoder().decode([NeewerLightDbItem].self, from: Data(json.utf8))
+        } catch {
+            Logger.error("Built-in light profiles are invalid: \(error)")
+            return []
+        }
+    }()
 
     static let databaseUpdatedNotification = Notification.Name("LightDatabaseUpdated")
     static let databaseUpdatedCountdownNotification = Notification.Name(
@@ -245,7 +284,9 @@ class ContentManager {
                 // Load from local cache file
                 if fileManager.fileExists(atPath: localDatabaseURL.path) {
                     let data = try Data(contentsOf: localDatabaseURL)
-                    databaseCache = try JSONDecoder().decode(Database.self, from: data)
+                    var database = try JSONDecoder().decode(Database.self, from: data)
+                    database.addMissingLights(Self.builtInLights)
+                    databaseCache = database
                     GelLibrary.shared.reload()
                 }
             } catch {

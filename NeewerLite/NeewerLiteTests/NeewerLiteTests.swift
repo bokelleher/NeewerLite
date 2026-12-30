@@ -10,6 +10,22 @@ import XCTest
 
 class NeewerLiteTests: XCTestCase {
 
+    func testBuiltInProfilesFillGapsOnly() throws {
+        XCTAssertEqual(ContentManager.builtInLights.map(\.type), [64])
+        let empty = Data(#"{"version": 4, "lights": []}"#.utf8)
+        var db = try JSONDecoder().decode(Database.self, from: empty)
+        db.addMissingLights(ContentManager.builtInLights)
+        db.addMissingLights(ContentManager.builtInLights)
+        XCTAssertEqual(db.lights.map(\.type), [64])
+    }
+
+    func testGreenMagentaIsRestored() {
+        let base: [String: CodableValue] = [
+            "rawname": .stringValue("NEEWER-GL1C"), "identifier": .stringValue("TEST")]
+        XCTAssertEqual(NeewerLight(base).gmmValue.value, 0)
+        XCTAssertEqual(NeewerLight(base.merging(["gmm": .intValue(12)]) { $1 }).gmmValue.value, 12)
+    }
+
     override func setUpWithError() throws {
         // Put setup code here. This method is called before the invocation of each test method in the class.
     }
@@ -101,6 +117,16 @@ class NeewerLiteTests: XCTestCase {
         XCTAssertEqual(name.nickName, "RGB168-E4B053")
         XCTAssertEqual(name.projectName, "RGB168")
         XCTAssertEqual(NeewerLightConstant.getLightType(nickName: name.nickName, rawname: "", projectName: name.projectName), 16, "")
+
+        name = NeewerLightConstant.getLightNames(rawName: "NEEWER-TL97C", identifier: "DEE0BA8C-D9B4-B7DB-0FD2-2531C7E4B053")
+        XCTAssertEqual(name.nickName, "TL97C-E4B053")
+        XCTAssertEqual(name.projectName, "TL97C")
+        XCTAssertEqual(NeewerLightConstant.getLightType(nickName: name.nickName, rawname: "", projectName: name.projectName), 64, "")
+
+        // RGB168 after a Bluetooth reset
+        XCTAssertTrue(NeewerLightConstant.isValidPeripheralName("XT-F93E0E000000"))
+        name = NeewerLightConstant.getLightNames(rawName: "XT-F93E0E000000", identifier: "F9:3E:0E:00:00:00")
+        XCTAssertEqual(NeewerLightConstant.getLightType(nickName: name.nickName, rawname: "XT-F93E0E000000", projectName: name.projectName), 16, "")
 
         name = NeewerLightConstant.getLightNames(rawName: "NW-20200015&00000000", identifier: "DEE0BA8C-D9B4-B7DB-0FD2-2531C7E4B053")
         XCTAssertEqual(name.nickName, "RGB1-E4B053")
