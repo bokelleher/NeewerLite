@@ -347,6 +347,24 @@ final class MCPServerIntegrationTests: XCTestCase {
         XCTAssertNotNil(json?["error"])
     }
 
+    func testStreamDeck_gmInvalidJSON() async throws {
+        let (data, response) = try await httpPost("/gm", body: Data("not json".utf8), userAgent: "neewerlite.sdPlugin/1.0")
+        let httpResponse = try XCTUnwrap(response as? HTTPURLResponse)
+        XCTAssertEqual(httpResponse.statusCode, 400)
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        XCTAssertNotNil(json?["error"])
+    }
+
+    func testStreamDeck_gmUnknownLightSwitchesNothing() async throws {
+        let body = try JSONSerialization.data(withJSONObject: ["lights": ["no-such-light"], "gm": 10] as [String: Any])
+        let (data, response) = try await httpPost("/gm", body: body, userAgent: "neewerlite.sdPlugin/1.0")
+        let httpResponse = try XCTUnwrap(response as? HTTPURLResponse)
+        XCTAssertEqual(httpResponse.statusCode, 200)
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        XCTAssertEqual(json?["success"] as? Bool, true)
+        XCTAssertEqual((json?["switched"] as? [String])?.count, 0)
+    }
+
     // MARK: - MCP Protocol (Streamable HTTP)
 
     func testMCP_initialize() async throws {

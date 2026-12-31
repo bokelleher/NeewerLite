@@ -9,6 +9,8 @@ export type Light = {
     maxChannel: number;
     cctRange: string;
     state: number; // -1 offline, 0 off, 1 on
+    supportGM?: number; // 1 when the light takes a green–magenta tint; absent on older app builds
+    gm?: number; // -50 (green) … 50 (magenta)
 };
 
 export type DataSourcePayload = {

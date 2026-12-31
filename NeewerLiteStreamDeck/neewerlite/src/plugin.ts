@@ -14,6 +14,10 @@ import { FXKeyControl } from './actions/fx_key';
 import { PresetKeyControl } from './actions/preset_key';
 import { StatusKeyControl } from './actions/status_key';
 import { GelControl } from './actions/gel';
+import { SceneControl } from './actions/scene';
+import { GMControl } from './actions/gm';
+import { BalanceControl } from './actions/balance';
+import { MasterDimControl } from './actions/master';
 
 // We can enable "trace" logging so that all messages between the Stream Deck, and the plugin are recorded. When storing sensitive information
 streamDeck.logger.setLevel(LogLevel.INFO);
@@ -32,6 +36,10 @@ streamDeck.actions.registerAction(new FXKeyControl());
 streamDeck.actions.registerAction(new PresetKeyControl());
 streamDeck.actions.registerAction(new StatusKeyControl());
 streamDeck.actions.registerAction(new GelControl());
+streamDeck.actions.registerAction(new SceneControl());
+streamDeck.actions.registerAction(new GMControl());
+streamDeck.actions.registerAction(new BalanceControl());
+streamDeck.actions.registerAction(new MasterDimControl());
 
 // Finally, connect to the Stream Deck.
 streamDeck.connect();

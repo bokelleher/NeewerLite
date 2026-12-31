@@ -226,6 +226,101 @@
 			"PropertyInspectorPath": "ui/gel.html"
 		},
 		{
+			"UUID": "com.beyondcow.neewerlite.lightcontrol.scene",
+			"Name": "Scenes",
+			"Tooltip": "Step through the lights' built-in scenes",
+			"Icon": "imgs/actions/fx/icon",
+			"SupportedInMultiActions": false,
+			"Controllers": [
+				"Encoder"
+			],
+			"Encoder": {
+				"layout": "$B1",
+				"TriggerDescription": {
+					"Rotate": "Next / previous scene",
+					"Push": "Scene off / on",
+					"Touch": "Lights on / off"
+				}
+			},
+			"States": [
+				{
+					"Image": "imgs/actions/fx/icon"
+				}
+			],
+			"PropertyInspectorPath": "ui/lights.html"
+		},
+		{
+			"UUID": "com.beyondcow.neewerlite.lightcontrol.gm",
+			"Name": "GM Tint",
+			"Tooltip": "Green–magenta tint on white light",
+			"Icon": "imgs/actions/temperature/icon",
+			"SupportedInMultiActions": false,
+			"Controllers": [
+				"Encoder"
+			],
+			"Encoder": {
+				"layout": "$B2",
+				"TriggerDescription": {
+					"Rotate": "Green / magenta",
+					"Push": "Neutral",
+					"Touch": "Lights on / off"
+				}
+			},
+			"States": [
+				{
+					"Image": "imgs/actions/temperature/icon"
+				}
+			],
+			"PropertyInspectorPath": "ui/lights.html"
+		},
+		{
+			"UUID": "com.beyondcow.neewerlite.lightcontrol.balance",
+			"Name": "Balance",
+			"Tooltip": "Shift brightness between two lights",
+			"Icon": "imgs/actions/brightness/icon",
+			"SupportedInMultiActions": false,
+			"Controllers": [
+				"Encoder"
+			],
+			"Encoder": {
+				"layout": "$B1",
+				"TriggerDescription": {
+					"Rotate": "Shift between A and B",
+					"Push": "Even out",
+					"Touch": "Both on / off"
+				}
+			},
+			"States": [
+				{
+					"Image": "imgs/actions/brightness/icon"
+				}
+			],
+			"PropertyInspectorPath": "ui/balance.html"
+		},
+		{
+			"UUID": "com.beyondcow.neewerlite.lightcontrol.master",
+			"Name": "Master Dim",
+			"Tooltip": "Raise or lower several lights together",
+			"Icon": "imgs/actions/brightness/icon",
+			"SupportedInMultiActions": false,
+			"Controllers": [
+				"Encoder"
+			],
+			"Encoder": {
+				"layout": "$B1",
+				"TriggerDescription": {
+					"Rotate": "All lights up / down",
+					"Push": "All on / off"
+				}
+			},
+			"States": [
+				{
+					"Image": "imgs/actions/brightness/icon"
+				}
+			],
+			"PropertyInspectorPath": "ui/lights.html"
+		},
+		{
 			"UUID": "com.beyondcow.neewerlite.lightcontrol.preset.key",
 			"Name": "Preset (all lights)",
 			"Tooltip": "Set every connected light to one saved look",

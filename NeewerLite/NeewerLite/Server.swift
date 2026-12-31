@@ -641,6 +641,8 @@ final class NeewerLiteServer {
                 item["temperature"] = "\($0.device.cctValue.value)"
                 item["supportRGB"] = "\($0.device.supportRGB ? 1 : 0)"
                 item["maxChannel"] = "\($0.device.maxChannel)"
+                item["supportGM"] = "\($0.device.supportGMRange.value ? 1 : 0)"
+                item["gm"] = "\($0.device.gmmValue.value)"
                 if !$0.deviceConnected { item["state"] = "-1" }
                 else if $0.device.isOn.value { item["state"] = "1" }
                 else { item["state"] = "0" }
@@ -734,6 +736,35 @@ final class NeewerLiteServer {
                     }
             }
             return jsonResponse(["success": true, "switched": payload.lights] as [String: Any])
+        }
+
+        // Green–magenta tint (-50 = full green, 50 = full magenta). White (CCT) mode only,
+        // so the light is switched to CCT at its current brightness and temperature.
+        app.post("gm") { [weak self] req async throws -> VaporResponse in
+            struct Payload: Codable { let lights: [String]; let gm: CGFloat }
+            guard let payload = try? req.content.decode(Payload.self) else {
+                return jsonErrorResponse("invalid JSON")
+            }
+            let gmVal = min(max(payload.gm, -50), 50)
+            var switched: [String] = []
+            for light in payload.lights {
+                self?.appDelegate?.viewObjects
+                    .filter { $0.matches(lightId: light) }
+                    .filter { $0.device.supportGMRange.value }
+                    .forEach { viewObj in
+                        switched.append(light)
+                        self?.enqueueBLEOperation {
+                            await MainActor.run {
+                                viewObj.changeToCCTMode()
+                                viewObj.device.setCCTLightValues(
+                                    brr: CGFloat(viewObj.device.brrValue.value),
+                                    cct: CGFloat(viewObj.device.cctValue.value),
+                                    gmm: gmVal)
+                            }
+                        }
+                    }
+            }
+            return jsonResponse(["success": true, "switched": switched] as [String: Any])
         }
 
         app.post("hst") { [weak self] req async throws -> VaporResponse in

@@ -33,6 +33,22 @@
 		"Name": "Gels",
 		"Tooltip": "Step through gel presets on RGB lights"
 	},
+	"com.beyondcow.neewerlite.lightcontrol.scene": {
+		"Name": "Scenes",
+		"Tooltip": "Step through the lights' built-in scenes"
+	},
+	"com.beyondcow.neewerlite.lightcontrol.gm": {
+		"Name": "GM Tint",
+		"Tooltip": "Green–magenta tint on white light"
+	},
+	"com.beyondcow.neewerlite.lightcontrol.balance": {
+		"Name": "Balance",
+		"Tooltip": "Shift brightness between two lights"
+	},
+	"com.beyondcow.neewerlite.lightcontrol.master": {
+		"Name": "Master Dim",
+		"Tooltip": "Raise or lower several lights together"
+	},
 	"com.beyondcow.neewerlite.lightcontrol.preset.key": {
 		"Name": "Preset (all lights)",
 		"Tooltip": "Set every connected light to one saved look"
@@ -49,6 +65,11 @@
 		"hue": "HUE",
 		"gel": "Gel",
 		"gel_none": "No gel",
+		"scene": "Scene",
+		"scene_none": "No scene",
+		"gm": "GM Tint",
+		"balance": "Balance",
+		"master": "Master",
 		"sat": "Saturation",
 		"fx": "FX"
 	}

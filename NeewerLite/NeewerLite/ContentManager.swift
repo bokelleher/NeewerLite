@@ -167,6 +167,11 @@ class ContentManager {
         }
     }()
 
+    /// Scene presets this fork forces for a light type, whatever the synced database says.
+    /// RGB168 (type 16): the database lists the MAC-addressed scene commands ("fx17_mac"),
+    /// which the lights ignore; they do respond to the plain sub-tag commands.
+    static let fxPresetOverrides: [UInt8: String] = [16: "fx17_sub"]
+
     static let databaseUpdatedNotification = Notification.Name("LightDatabaseUpdated")
     static let databaseUpdatedCountdownNotification = Notification.Name(
         "LightDatabaseSyncCountdown")
@@ -562,7 +567,11 @@ class ContentManager {
     }
 
     func resolvedFxPatterns(for item: NeewerLightDbItem) -> [NamedPattern] {
-        // Priority: fxPatterns (refs) > fxPreset > none
+        // Priority: fork override > fxPatterns (refs) > fxPreset > none
+        if let forced = Self.fxPresetOverrides[item.type],
+           let patterns = databaseCache?.fxPresets[forced] {
+            return patterns
+        }
         if let refs = item.fxPatterns, !refs.isEmpty {
             return refs.compactMap { resolveFxRef($0) }
         }

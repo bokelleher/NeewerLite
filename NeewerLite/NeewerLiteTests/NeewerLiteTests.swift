@@ -228,6 +228,20 @@ class NeewerLiteTests: XCTestCase {
         XCTAssertEqual(cmd[1], 0x91)
     }
 
+    func test_rgb168ScenesUseCommandsWithoutMac() throws {
+        ContentManager.shared.loadDatabaseFromDisk()
+        let fxList = NeewerLightConstant.getLightFX(lightType: 16)
+        XCTAssertEqual(fxList.count, 17)
+        for fxx in fxList {
+            let pattern = try XCTUnwrap(fxx.cmdPattern)
+            XCTAssertFalse(pattern.contains("{mac}"), "\(fxx.name) still uses a MAC-addressed command")
+        }
+        let cmd = CommandPatternParser.buildCommand(
+            from: try XCTUnwrap(fxList[0].cmdPattern), values: ["brr": 50, "cct": 37, "speed": 7])
+        XCTAssertEqual(cmd[0], 0x78)
+        XCTAssertEqual(cmd[1], 0x8B)
+    }
+
     func testNormalizeHSIInput_convertsPercentInputsToUnitRange() {
         let normalized = normalizeHSIInput(hueDegrees: 120, saturation: 100, brightness: 100)
         XCTAssertEqual(normalized.hueDegrees, 120)

@@ -121,6 +121,19 @@ export function setLightsHST(
     >('/hst', { lights: lights, brightness: brightness, saturation: saturation, hex_color: hex_color });
 }
 
+/** Starts scene `sceneId` (1-based) on each light; a light with fewer scenes ignores it. */
+export function setLightsScene(lights: string[], sceneId: number): Promise<HttpResponse<SwitchResponse>> {
+    return httpPostJson<{ lights: string[]; sceneId: number }, SwitchResponse>('/fx', {
+        lights: lights,
+        sceneId: Number(sceneId),
+    });
+}
+
+/** Green–magenta tint, -50 (green) to 50 (magenta). Needs an app build that has the /gm route. */
+export function setLightsGM(lights: string[], gm: number): Promise<HttpResponse<SwitchResponse>> {
+    return httpPostJson<{ lights: string[]; gm: number }, SwitchResponse>('/gm', { lights: lights, gm: Number(gm) });
+}
+
 export type LightsSnapshot = { lights: Light[]; app_connected: boolean };
 type LightsListener = (snapshot: LightsSnapshot) => void;
 
@@ -162,6 +175,8 @@ function heartbeat(): void {
                     supportRGB: Number(light.supportRGB),
                     maxChannel: Number(light.maxChannel),
                     state: Number(light.state),
+                    supportGM: Number(light.supportGM ?? 0),
+                    gm: Number(light.gm ?? 0),
                 }));
                 // streamDeck.logger.info("Heartbeat: Found lights:", lights);
                 publishLights({ lights: lights, app_connected: true });

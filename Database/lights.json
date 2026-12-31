@@ -1104,7 +1104,7 @@
                 "cct": "{cmdtag} {ccttag} {size} {brr:uint8:range(0,100)} {cct:uint8:range(25,85)} 0x32 0x00 0x00 {checksum}",
                 "hsi": "{cmdtag} {hsitag} {size} {hue:uint16_le:range(0,360)} {sat:uint8:range(0,100)} {brr:uint8:range(0,100)} {checksum}"
             },
-            "fxPreset": "fx17_mac"
+            "fxPreset": "fx17_sub"
         },
         {
             "type": 18,
