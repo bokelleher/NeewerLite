@@ -11,6 +11,9 @@ import { HSTKeyControl } from './actions/hst_key';
 import { HUEControl } from './actions/hue';
 import { SATControl } from './actions/sat';
 import { FXKeyControl } from './actions/fx_key';
+import { PresetKeyControl } from './actions/preset_key';
+import { StatusKeyControl } from './actions/status_key';
+import { GelControl } from './actions/gel';
 
 // We can enable "trace" logging so that all messages between the Stream Deck, and the plugin are recorded. When storing sensitive information
 streamDeck.logger.setLevel(LogLevel.INFO);
@@ -26,6 +29,9 @@ streamDeck.actions.registerAction(new HSTKeyControl());
 streamDeck.actions.registerAction(new HUEControl());
 streamDeck.actions.registerAction(new SATControl());
 streamDeck.actions.registerAction(new FXKeyControl());
+streamDeck.actions.registerAction(new PresetKeyControl());
+streamDeck.actions.registerAction(new StatusKeyControl());
+streamDeck.actions.registerAction(new GelControl());
 
 // Finally, connect to the Stream Deck.
 streamDeck.connect();

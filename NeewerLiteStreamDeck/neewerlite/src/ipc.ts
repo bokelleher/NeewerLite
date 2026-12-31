@@ -121,6 +121,34 @@ export function setLightsHST(
     >('/hst', { lights: lights, brightness: brightness, saturation: saturation, hex_color: hex_color });
 }
 
+export type LightsSnapshot = { lights: Light[]; app_connected: boolean };
+type LightsListener = (snapshot: LightsSnapshot) => void;
+
+let lastSnapshot: LightsSnapshot = { lights: [], app_connected: false };
+const lightsListeners: LightsListener[] = [];
+
+/** The light list from the most recent heartbeat. */
+export function currentLights(): LightsSnapshot {
+    return lastSnapshot;
+}
+
+/** Calls `listener` after every heartbeat, whether or not anything changed. */
+export function onLightsUpdated(listener: LightsListener): void {
+    lightsListeners.push(listener);
+}
+
+function publishLights(snapshot: LightsSnapshot): void {
+    lastSnapshot = snapshot;
+    streamDeck.settings.setGlobalSettings<GlobalSettings>(snapshot);
+    for (const listener of lightsListeners) {
+        try {
+            listener(snapshot);
+        } catch (err) {
+            streamDeck.logger.error('lights listener failed:', err);
+        }
+    }
+}
+
 function heartbeat(): void {
     fetchListLights()
         .then((response) => {
@@ -136,24 +164,15 @@ function heartbeat(): void {
                     state: Number(light.state),
                 }));
                 // streamDeck.logger.info("Heartbeat: Found lights:", lights);
-                streamDeck.settings.setGlobalSettings<GlobalSettings>({
-                    lights: lights,
-                    app_connected: true,
-                });
+                publishLights({ lights: lights, app_connected: true });
             } else {
                 streamDeck.logger.warn('No lights found in response.');
-                streamDeck.settings.setGlobalSettings<GlobalSettings>({
-                    lights: [],
-                    app_connected: false,
-                });
+                publishLights({ lights: [], app_connected: false });
             }
         })
         .catch((err) => {
             streamDeck.logger.error('fetchListLights failed:', err);
-            streamDeck.settings.setGlobalSettings<GlobalSettings>({
-                lights: [],
-                app_connected: false,
-            });
+            publishLights({ lights: [], app_connected: false });
         });
 }
 

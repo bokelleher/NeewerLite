@@ -128,7 +128,7 @@ export class BrightnessControl extends SingletonAction<CounterSettings> {
         this.last_dial_time = Date.now();
         streamDeck.logger.info('onDialRotate:', ev.payload.settings);
         // Adjust brightness based on ticks, ensuring it stays within 0-100 range
-        settings.brightness = Math.max(0, Math.min(100, settings.brightness + ticks * 5));
+        settings.brightness = Math.max(0, Math.min(100, settings.brightness + ticks));
         setLightsBrightness(ev.payload.settings.selectedLights, settings.brightness)
             .then((response) => {
                 if (response.body && response.body.success) {

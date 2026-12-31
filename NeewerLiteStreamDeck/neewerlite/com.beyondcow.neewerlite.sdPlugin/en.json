@@ -29,12 +29,26 @@
 		"Name": "FX",
 		"Tooltip": "Scenes"
 	},
+	"com.beyondcow.neewerlite.lightcontrol.gel": {
+		"Name": "Gels",
+		"Tooltip": "Step through gel presets on RGB lights"
+	},
+	"com.beyondcow.neewerlite.lightcontrol.preset.key": {
+		"Name": "Preset (all lights)",
+		"Tooltip": "Set every connected light to one saved look"
+	},
+	"com.beyondcow.neewerlite.lightcontrol.status.key": {
+		"Name": "Light Status",
+		"Tooltip": "Show a light's connection, power and brightness"
+	},
 	"Localization": {
 		"brightness": "Brightness",
 		"temperature": "Temperature",
 		"on": "ON",
 		"off": "OFF",
 		"hue": "HUE",
+		"gel": "Gel",
+		"gel_none": "No gel",
 		"sat": "Saturation",
 		"fx": "FX"
 	}

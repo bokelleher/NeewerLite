@@ -200,6 +200,62 @@
 				}
 			],
 			"PropertyInspectorPath": "ui/sat.html"
+		},
+		{
+			"UUID": "com.beyondcow.neewerlite.lightcontrol.gel",
+			"Name": "Gels",
+			"Tooltip": "Step through gel presets on RGB lights",
+			"Icon": "imgs/actions/hue/icon",
+			"SupportedInMultiActions": false,
+			"Controllers": [
+				"Encoder"
+			],
+			"Encoder": {
+				"layout": "$B1",
+				"TriggerDescription": {
+					"Rotate": "Next / previous gel",
+					"Push": "Gel off / on",
+					"Touch": "Lights on / off"
+				}
+			},
+			"States": [
+				{
+					"Image": "imgs/actions/hue/icon"
+				}
+			],
+			"PropertyInspectorPath": "ui/gel.html"
+		},
+		{
+			"UUID": "com.beyondcow.neewerlite.lightcontrol.preset.key",
+			"Name": "Preset (all lights)",
+			"Tooltip": "Set every connected light to one saved look",
+			"Icon": "imgs/actions/cct/icon",
+			"SupportedInMultiActions": true,
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/cct/icon"
+				}
+			],
+			"PropertyInspectorPath": "ui/preset.key.html"
+		},
+		{
+			"UUID": "com.beyondcow.neewerlite.lightcontrol.status.key",
+			"Name": "Light Status",
+			"Tooltip": "Show a light's connection, power and brightness",
+			"Icon": "imgs/actions/light_onoff/on",
+			"SupportedInMultiActions": false,
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/light_onoff/off"
+				}
+			],
+			"PropertyInspectorPath": "ui/status.key.html"
 		}
 	],
 	"Software": {
