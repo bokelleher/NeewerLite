@@ -83,9 +83,15 @@ export class SceneControl extends SingletonAction<SceneSettings> {
         return connectedLights(settings.selectedLights).filter((l) => Number(l.maxChannel) > 0);
     }
 
-    /** Scene names: the 9-scene list only when every target is a 9-scene light. */
+    /**
+     * Scene names: the 9-scene list only when every target is a 9-scene light, and the extra
+     * "Music" scene when at least one target has 18 (the app skips it on lights that lack it).
+     */
     #scenes(lights: Light[]): FXItem[] {
-        return lights.length > 0 && lights.every((l) => Number(l.maxChannel) <= 9) ? getFX9Items() : getFX17Items();
+        if (lights.length > 0 && lights.every((l) => Number(l.maxChannel) <= 9)) return getFX9Items();
+        const scenes = getFX17Items();
+        if (lights.some((l) => Number(l.maxChannel) >= 18)) scenes.push({ value: '18', label: 'Music' });
+        return scenes;
     }
 
     #rememberPriorState(settings: SceneSettings, lights: Light[]): void {
